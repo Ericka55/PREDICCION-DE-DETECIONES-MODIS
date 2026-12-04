@@ -1,0 +1,28 @@
+[
+  {
+    "name": "geoBoundaries Bolivia ADM0",
+    "institution": "geoBoundaries / GeoBolivia",
+    "source_url": "https://geo.gob.bo/geonetwork/srv/spa/catalog.search#/metadata/aeeb85a9-23df-48d4-a4e5-dd19e8b206db",
+    "metadata_url": "https://www.geoboundaries.org/api/current/gbOpen/BOL/ADM0/",
+    "download_url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/BOL/ADM0/geoBoundaries-BOL-ADM0.geojson",
+    "spatial_resolution": "vector boundary",
+    "temporal_resolution": "static snapshot",
+    "period": "2015",
+    "license": "Public Domain",
+    "download_date": "2026-12-02",
+    "boundary_id": "BOL-ADM0-4181665"
+  },
+  {
+    "name": "geoBoundaries Bolivia ADM1",
+    "institution": "geoBoundaries / GeoBolivia",
+    "source_url": "https://geo.gob.bo/geonetwork/srv/spa/catalog.search#/metadata/aeeb85a9-23df-48d4-a4e5-dd19e8b206db",
+    "metadata_url": "https://www.geoboundaries.org/api/current/gbOpen/BOL/ADM1/",
+    "download_url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/BOL/ADM1/geoBoundaries-BOL-ADM1.geojson",
+    "spatial_resolution": "vector boundary",
+    "temporal_resolution": "static snapshot",
+    "period": "2015",
+    "license": "Public Domain",
+    "download_date": "2026-12-02",
+    "boundary_id": "BOL-ADM1-26024454"
+  }
+]

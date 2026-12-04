@@ -1,0 +1,34 @@
+{
+  "projection_year": 2027,
+  "target": "estimated probability of at least one recorded MODIS detection in a cell-week",
+  "weather_assumption": "historical seasonal mean by cell and week-of-year from available panel; missing cells filled with historical averages",
+  "historical_data_through": "2026-08-24",
+  "features": [
+    "latitude",
+    "longitude",
+    "week_sin",
+    "week_cos",
+    "temperature_c",
+    "precipitation_mm",
+    "relative_humidity_pct",
+    "landcover_10_fraction",
+    "landcover_20_fraction",
+    "landcover_30_fraction",
+    "landcover_40_fraction",
+    "landcover_50_fraction",
+    "landcover_60_fraction",
+    "landcover_70_fraction",
+    "landcover_80_fraction",
+    "landcover_90_fraction",
+    "landcover_95_fraction",
+    "landcover_100_fraction"
+  ],
+  "limitations": [
+    "scenario-style estimate, not a validated operational forecast",
+    "no observed 2027 weather or fire detections are available",
+    "recent detection history and FRP are excluded because they are unknown for 2027",
+    "target is MODIS recorded detection, not confirmed wildfire or fire risk",
+    "FIRMS data do not include cell-level satellite observation opportunity"
+  ],
+  "output_csv": "data_processed\\modeling\\projection_2027.csv"
+}

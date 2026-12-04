@@ -1,0 +1,342 @@
+{
+  "scope": "supplied FIRMS files; originals not modified",
+  "files": [
+    {
+      "file": "fire_archive_M-C61_853824.csv",
+      "records": 547700,
+      "columns": 15,
+      "source_columns": [
+        "latitude",
+        "longitude",
+        "brightness",
+        "scan",
+        "track",
+        "acq_date",
+        "acq_time",
+        "satellite",
+        "instrument",
+        "confidence",
+        "version",
+        "bright_t31",
+        "frp",
+        "daynight",
+        "type"
+      ],
+      "date_min": "2020-11-01",
+      "date_max": "2026-08-31",
+      "unique_dates_with_records": 2010,
+      "missing_days_inside_range": 120,
+      "missing_pct": {
+        "latitude": 0.0,
+        "longitude": 0.0,
+        "brightness": 0.0,
+        "scan": 0.0,
+        "track": 0.0,
+        "acq_date": 0.0,
+        "acq_time": 0.0,
+        "satellite": 0.0,
+        "instrument": 0.0,
+        "confidence": 0.0,
+        "version": 0.0,
+        "bright_t31": 0.0,
+        "frp": 0.0,
+        "daynight": 0.0,
+        "type": 0.0,
+        "source_file": 0.0,
+        "acq_datetime_utc": 0.0
+      },
+      "exact_duplicate_rows": 0,
+      "satellite_counts": {
+        "Aqua": 306214,
+        "Terra": 241486
+      },
+      "instrument_counts": {
+        "MODIS": 547700
+      },
+      "version_counts": {
+        "61.03": 365221,
+        "6.03": 182479
+      },
+      "daynight_counts": {
+        "D": 329914,
+        "N": 217786
+      },
+      "type_counts": {
+        "0": 544979,
+        "2": 2701,
+        "1": 20
+      },
+      "type_code_interpretation": {
+        "0": "presumed vegetation fire",
+        "1": "active volcano",
+        "2": "other static land source",
+        "3": "offshore"
+      },
+      "potential_co_located_same_day_repeats_approx_1km": {
+        "groups_with_multiple_rows": 69239,
+        "rows_in_those_groups": 153471,
+        "interpretation": "approximate co-location only; repeat satellite passes and neighboring pixels are legitimate, so none were removed"
+      },
+      "confidence_class_counts": {
+        "low_lt30": 31539,
+        "nominal_30_to_lt80": 290704,
+        "high_ge80": 225457
+      },
+      "version_counts_by_year": {
+        "6.03": {
+          "2020": 14978,
+          "2021": 76714,
+          "2022": 90787,
+          "2023": 0,
+          "2024": 0,
+          "2025": 0,
+          "2026": 0
+        },
+        "61.03": {
+          "2020": 0,
+          "2021": 0,
+          "2022": 0,
+          "2023": 99825,
+          "2024": 213817,
+          "2025": 37623,
+          "2026": 13956
+        }
+      },
+      "latitude_range": [
+        -22.8629,
+        -9.692
+      ],
+      "longitude_range": [
+        -69.5642,
+        -57.4672
+      ],
+      "outside_approx_bolivia_bbox": 0,
+      "outside_official_adm0_boundary": 1015,
+      "numeric_ranges": {
+        "brightness": [
+          300.0,
+          509.5
+        ],
+        "scan": [
+          1.0,
+          4.8
+        ],
+        "track": [
+          1.0,
+          2.0
+        ],
+        "confidence": [
+          0.0,
+          100.0
+        ],
+        "bright_t31": [
+          266.2,
+          400.1
+        ],
+        "frp": [
+          0.0,
+          10126.5
+        ]
+      }
+    },
+    {
+      "file": "fire_nrt_M-C61_853824.csv",
+      "records": 15868,
+      "columns": 14,
+      "source_columns": [
+        "latitude",
+        "longitude",
+        "brightness",
+        "scan",
+        "track",
+        "acq_date",
+        "acq_time",
+        "satellite",
+        "instrument",
+        "confidence",
+        "version",
+        "bright_t31",
+        "frp",
+        "daynight"
+      ],
+      "date_min": "2026-09-01",
+      "date_max": "2026-11-19",
+      "unique_dates_with_records": 80,
+      "missing_days_inside_range": 0,
+      "missing_pct": {
+        "latitude": 0.0,
+        "longitude": 0.0,
+        "brightness": 0.0,
+        "scan": 0.0,
+        "track": 0.0,
+        "acq_date": 0.0,
+        "acq_time": 0.0,
+        "satellite": 0.0,
+        "instrument": 0.0,
+        "confidence": 0.0,
+        "version": 0.0,
+        "bright_t31": 0.0,
+        "frp": 0.0,
+        "daynight": 0.0,
+        "source_file": 0.0,
+        "acq_datetime_utc": 0.0
+      },
+      "exact_duplicate_rows": 0,
+      "satellite_counts": {
+        "Aqua": 9366,
+        "Terra": 6502
+      },
+      "instrument_counts": {
+        "MODIS": 15868
+      },
+      "version_counts": {
+        "6.1NRT": 15868
+      },
+      "daynight_counts": {
+        "D": 9610,
+        "N": 6258
+      },
+      "type_counts": null,
+      "type_code_interpretation": null,
+      "potential_co_located_same_day_repeats_approx_1km": {
+        "groups_with_multiple_rows": 1207,
+        "rows_in_those_groups": 2551,
+        "interpretation": "approximate co-location only; repeat satellite passes and neighboring pixels are legitimate, so none were removed"
+      },
+      "confidence_class_counts": {
+        "low_lt30": 548,
+        "nominal_30_to_lt80": 9826,
+        "high_ge80": 5494
+      },
+      "version_counts_by_year": {
+        "6.1NRT": {
+          "2026": 15868
+        }
+      },
+      "latitude_range": [
+        -22.81299,
+        -10.26054
+      ],
+      "longitude_range": [
+        -69.55695,
+        -57.85124
+      ],
+      "outside_approx_bolivia_bbox": 0,
+      "outside_official_adm0_boundary": 33,
+      "numeric_ranges": {
+        "brightness": [
+          300.02,
+          485.33
+        ],
+        "scan": [
+          1.0,
+          4.82
+        ],
+        "track": [
+          1.0,
+          2.0
+        ],
+        "confidence": [
+          0.0,
+          100.0
+        ],
+        "bright_t31": [
+          268.06,
+          324.6
+        ],
+        "frp": [
+          0.0,
+          1964.66
+        ]
+      }
+    }
+  ],
+  "combined": {
+    "records": 563568,
+    "columns_union": [
+      "latitude",
+      "longitude",
+      "brightness",
+      "scan",
+      "track",
+      "acq_date",
+      "acq_time",
+      "satellite",
+      "instrument",
+      "confidence",
+      "version",
+      "bright_t31",
+      "frp",
+      "daynight",
+      "type",
+      "source_file",
+      "acq_datetime_utc"
+    ],
+    "exact_duplicate_rows_including_source": 0,
+    "version_by_file": {
+      "6.03": {
+        "fire_archive_M-C61_853824.csv": 182479,
+        "fire_nrt_M-C61_853824.csv": 0
+      },
+      "6.1NRT": {
+        "fire_archive_M-C61_853824.csv": 0,
+        "fire_nrt_M-C61_853824.csv": 15868
+      },
+      "61.03": {
+        "fire_archive_M-C61_853824.csv": 365221,
+        "fire_nrt_M-C61_853824.csv": 0
+      }
+    },
+    "sensor_satellite_counts": {
+      "Aqua": {
+        "MODIS": 315580
+      },
+      "Terra": {
+        "MODIS": 247988
+      }
+    },
+    "frp_quantiles": {
+      "0": 0.0,
+      "0.25": 12.0,
+      "0.5": 22.4,
+      "0.75": 46.5,
+      "0.95": 157.2,
+      "0.99": 422.2,
+      "1": 10126.5
+    },
+    "brightness_quantiles": {
+      "0": 300.0,
+      "0.25": 313.0,
+      "0.5": 322.0,
+      "0.75": 333.4,
+      "0.95": 362.2,
+      "0.99": 397.1,
+      "1": 509.5
+    },
+    "confidence_quantiles": {
+      "0": 0.0,
+      "0.25": 56.0,
+      "0.5": 74.0,
+      "0.75": 90.0,
+      "0.95": 100.0,
+      "0.99": 100.0,
+      "1": 100.0
+    },
+    "by_satellite": [
+      {
+        "satellite": "Aqua",
+        "records": 315580,
+        "mean_frp": 53.634269979086135,
+        "median_frp": 25.0,
+        "mean_brightness": 329.28026563787313
+      },
+      {
+        "satellite": "Terra",
+        "records": 247988,
+        "mean_frp": 40.35401757343097,
+        "median_frp": 19.6,
+        "mean_brightness": 321.76795933674214
+      }
+    ]
+  }
+}

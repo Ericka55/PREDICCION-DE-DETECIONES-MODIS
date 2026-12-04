@@ -1,0 +1,35 @@
+{
+  "records": 563568,
+  "monthly_rows": 73,
+  "by_satellite": {
+    "Aqua": 315580,
+    "Terra": 247988
+  },
+  "by_file": {
+    "fire_archive_M-C61_853824.csv": 547700,
+    "fire_nrt_M-C61_853824.csv": 15868
+  },
+  "frp": {
+    "count": 563568.0,
+    "mean": 47.79053287269683,
+    "std": 108.77196839945154,
+    "min": 0.0,
+    "50%": 22.4,
+    "90%": 97.0,
+    "95%": 157.2,
+    "99%": 422.2,
+    "max": 10126.5
+  },
+  "brightness": {
+    "count": 563568.0,
+    "mean": 325.9746098607444,
+    "std": 19.42723672186208,
+    "min": 300.0,
+    "50%": 322.0,
+    "90%": 348.8,
+    "95%": 362.2,
+    "99%": 397.1,
+    "max": 509.5
+  },
+  "note": "Spatial figure uses an approximate bounding box and is a detection plot, not a validated administrative map or risk map."
+}

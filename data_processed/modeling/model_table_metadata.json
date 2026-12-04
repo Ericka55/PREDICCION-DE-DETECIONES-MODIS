@@ -1,0 +1,24 @@
+{
+  "target": "at least one MODIS record in the next cell-week",
+  "negative_semantics": "no MODIS detection record; not confirmed absence of fire",
+  "prediction_horizon_days": 7,
+  "spatial_grid_degrees": {
+    "latitude": 0.5,
+    "longitude": 0.625
+  },
+  "cells": 353,
+  "weeks": 304,
+  "rows": 107312,
+  "positive_rows": 26814,
+  "positive_prevalence": 0.24986953928731176,
+  "detections_outside_downloaded_grid": 0,
+  "standard_detections_excluded_by_type": 2719,
+  "standard_detections_outside_official_adm0": 1015,
+  "type_filter": "type == 0 (NASA: presumed vegetation fire); types 1 and 2 excluded; type absent in NRT so NRT is not used",
+  "confidence_filter": "none; low, nominal, and high MODIS detections all retained",
+  "weather_missing_rows_pct": 0.0,
+  "worldcover_2021_included": true,
+  "worldcover_cells_missing_pct": 0.0,
+  "weather_source": "NASA POWER Daily API; UTC; current-week weather is aligned to current-week lag predictors; target is next week",
+  "warning": "FIRMS files do not include cell-level overpass/clear-sky observation opportunity; labels model recorded detections only and may encode observation gaps."
+}

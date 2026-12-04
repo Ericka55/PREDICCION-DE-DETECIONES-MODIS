@@ -1,0 +1,23 @@
+{
+  "target": "detección MODIS registrada en la siguiente semana y celda; no incendio confirmado",
+  "grid": "0.5 grados latitud x 0.625 grados longitud",
+  "horizon_days": 7,
+  "train_through_exclusive": "2024-11-25 00:00:00",
+  "validation_through_exclusive": "2025-10-13 00:00:00",
+  "test_from": "2025-10-13 00:00:00",
+  "cv": "2 expanding temporal folds; all cells from each week remain in one fold",
+  "selection_metric": "average precision on the temporal validation period; recent test not used for selection",
+  "cv_average_precision": {
+    "logistic_regression": 0.8241333493095861,
+    "random_forest": 0.8683075569828702,
+    "xgboost": 0.8677362448240766
+  },
+  "validation_average_precision": {
+    "logistic_regression": 0.6837271552442962,
+    "random_forest": 0.7469542956005227,
+    "xgboost": 0.742880169218581
+  },
+  "selected_model": "random_forest",
+  "geographic_holdout": "eastern half of cells held out from training, tested in the same recent test period; see geographic_holdout_metrics.csv",
+  "caveat": "No hay datos de oportunidad de observación ni cielo despejado por celda. Las métricas son para registros detectados y pueden reflejar vacíos de observación."
+}

@@ -1,0 +1,2 @@
+# Optional image inference dependency; requires a trained models/yolo_fire.pt file.
+ultralytics>=8.3,<9
