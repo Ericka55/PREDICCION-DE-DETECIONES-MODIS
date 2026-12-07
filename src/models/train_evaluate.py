@@ -1,12 +1,15 @@
 """Temporal comparison of models predicting recorded MODIS detections, not wildfires."""
 from pathlib import Path
+from importlib.metadata import version
 import json
+import platform
 import joblib
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from sklearn.base import clone
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
@@ -28,26 +31,48 @@ FEATURES = ["latitude", "longitude", "week_sin", "week_cos", "year",
 FEATURES += [f"landcover_{code}_fraction" for code in [10,20,30,40,50,60,70,80,90,95,100]]
 TARGET = "target_detected_next_week"
 
+def temporal_folds(training):
+    weeks = np.sort(training.week.unique())
+    row_weeks = training.week.to_numpy()
+    for start, stop in [(int(len(weeks)*.65), int(len(weeks)*.82)),
+                        (int(len(weeks)*.82), len(weeks))]:
+        yield (np.flatnonzero(row_weeks < weeks[start - 1]),
+               np.flatnonzero((row_weeks >= weeks[start]) & (row_weeks <= weeks[stop - 1])))
+
+
+def fit_search(pipe, params, training, features):
+    search = GridSearchCV(clone(pipe), params, scoring="average_precision",
+                          cv=list(temporal_folds(training)), n_jobs=1,
+                          refit=True, error_score="raise")
+    return search.fit(training[features], training[TARGET])
+
+
+def baseline_scores(training, evaluation):
+    seasonal_rate = training.groupby("week_of_year")[TARGET].mean()
+    return {
+        "persistencia": evaluation.detections_1w.gt(0).to_numpy(dtype=float),
+        "frecuencia_estacional": evaluation.week_of_year.map(seasonal_rate)
+            .fillna(training[TARGET].mean()).to_numpy(dtype=float),
+    }
+
+
 def main():
     for p in [OUT, MODELS, FIG, REPORTS]: p.mkdir(parents=True, exist_ok=True)
     data = pd.read_parquet(INPUT).sort_values(["week", "cell_id"]).reset_index(drop=True)
-    FEATURES[:] = [feature for feature in FEATURES if feature in data.columns]
+    if "target_week_complete" not in data:
+        raise RuntimeError("Reconstruye el panel con src/features/build_model_table.py.")
+    data = data.loc[data.target_week_complete].reset_index(drop=True)
+    data[TARGET] = data[TARGET].astype(int)
     data["week_sin"] = np.sin(2*np.pi*data.week_of_year/52.1775)
     data["week_cos"] = np.cos(2*np.pi*data.week_of_year/52.1775)
+    features = [feature for feature in FEATURES if feature in data.columns]
     weeks = np.array(sorted(data.week.unique()))
     train_end, valid_end = weeks[int(len(weeks)*.70)], weeks[int(len(weeks)*.85)]
-    train = data.week < train_end
-    valid = (data.week >= train_end) & (data.week < valid_end)
+    gap = pd.Timedelta(days=7)
+    train = data.week < train_end - gap
+    valid = (data.week >= train_end) & (data.week < valid_end - gap)
     test = data.week >= valid_end
-    X_train, y_train = data.loc[train, FEATURES], data.loc[train, TARGET]
-    cv = []
-    tw = np.array(sorted(data.loc[train, "week"].unique()))
-    all_train_weeks = data.loc[train, "week"].to_numpy()
-    for a, b in [(int(len(tw)*.65), int(len(tw)*.82)), (int(len(tw)*.82), len(tw))]:
-        lower, upper = tw[a], tw[b-1] if b > a else tw[a]
-        cv.append((np.flatnonzero(all_train_weeks < lower),
-                   np.flatnonzero((all_train_weeks >= lower) & (all_train_weeks <= upper))))
-    ratio = (len(y_train)-int(y_train.sum())) / max(int(y_train.sum()), 1)
+    training = data.loc[train]
     candidates = {
       "logistic_regression": (Pipeline([("impute", SimpleImputer(strategy="median")),
          ("scale", StandardScaler()), ("model", LogisticRegression(class_weight="balanced", max_iter=1000, solver="liblinear"))]),
@@ -56,21 +81,19 @@ def main():
          ("model", RandomForestClassifier(class_weight="balanced_subsample", n_jobs=1, random_state=42, min_samples_leaf=10))]),
          {"model__n_estimators": [100], "model__max_depth": [8, 14]}),
       "xgboost": (Pipeline([("impute", SimpleImputer(strategy="median")),
-         ("model", XGBClassifier(objective="binary:logistic", eval_metric="aucpr", scale_pos_weight=ratio,
+         ("model", XGBClassifier(objective="binary:logistic", eval_metric="aucpr",
           n_jobs=1, random_state=42, tree_method="hist"))]),
-         {"model__n_estimators": [100, 200], "model__max_depth": [3, 5], "model__learning_rate": [0.05]})
+         {"model__n_estimators": [100, 200], "model__max_depth": [3, 5], "model__learning_rate": [0.05], "model__scale_pos_weight": [1, 3]})
     }
-    score_rows, prediction_frames, cv_scores, best_params_all, fitted = [], [], {}, {}, {}
+    score_rows, prediction_frames, cv_scores, fitted = [], [], {}, {}
     for name, (pipe, params) in candidates.items():
-        search = GridSearchCV(pipe, params, scoring="average_precision", cv=cv, n_jobs=1, refit=True, error_score="raise")
-        search.fit(X_train, y_train)
+        search = fit_search(pipe, params, training, features)
         fitted[name], cv_scores[name] = search.best_estimator_, float(search.best_score_)
-        best_params_all[name] = search.best_params_
         joblib.dump(search.best_estimator_, MODELS / f"{name}.joblib")
         pd.DataFrame(search.cv_results_).to_csv(REPORTS / f"{name}_tuning.csv", index=False)
         print(f"{name}: CV AP={search.best_score_:.5f}; params={search.best_params_}", flush=True)
         for split, mask in [("validation", valid), ("test", test)]:
-            X, y = data.loc[mask, FEATURES], data.loc[mask, TARGET].to_numpy()
+            X, y = data.loc[mask, features], data.loc[mask, TARGET].to_numpy()
             prob = search.best_estimator_.predict_proba(X)[:, 1]
             pred = (prob >= .5).astype(int)
             score_rows.append({"model":name,"split":split,"n":len(y),"prevalence":float(y.mean()),
@@ -82,6 +105,17 @@ def main():
             prediction_frames.append(pd.DataFrame({"week":data.loc[mask,"week"].values,
              "cell_id":data.loc[mask,"cell_id"].values,"model":name,"split":split,
              "observed_detection_next_week":y,"probability_recorded_detection":prob,"predicted_at_0_5":pred}))
+    baseline_rows = []
+    for split, mask in [("validation", valid), ("test", test)]:
+        evaluation = data.loc[mask]
+        y = evaluation[TARGET].to_numpy()
+        for name, scores in baseline_scores(training, evaluation).items():
+            baseline_rows.append({
+                "baseline": name, "split": split, "n": len(y), "prevalence": y.mean(),
+                "pr_auc_average_precision": average_precision_score(y, scores),
+                "roc_auc": roc_auc_score(y, scores), "brier_score": brier_score_loss(y, scores),
+            })
+    pd.DataFrame(baseline_rows).to_csv(REPORTS / "baseline_metrics.csv", index=False)
     metrics = pd.DataFrame(score_rows)
     metrics.to_csv(REPORTS / "model_metrics.csv", index=False)
     pred_all = pd.concat(prediction_frames, ignore_index=True)
@@ -91,10 +125,10 @@ def main():
     winner = max(validation_ap, key=validation_ap.get)
     estimator = fitted[winner].named_steps["model"]
     if hasattr(estimator, "feature_importances_"):
-        imp = pd.DataFrame({"feature":FEATURES,"importance":estimator.feature_importances_}).sort_values("importance",ascending=False)
+        imp = pd.DataFrame({"feature":features,"importance":estimator.feature_importances_}).sort_values("importance",ascending=False)
         value_col = "importance"
     else:
-        imp = pd.DataFrame({"feature":FEATURES,"coefficient":estimator.coef_[0],"importance":np.abs(estimator.coef_[0])}).sort_values("importance",ascending=False)
+        imp = pd.DataFrame({"feature":features,"coefficient":estimator.coef_[0],"importance":np.abs(estimator.coef_[0])}).sort_values("importance",ascending=False)
         value_col = "importance"
     imp.to_csv(REPORTS / "feature_importance.csv", index=False)
     fig, ax = plt.subplots(figsize=(8,5)); top=imp.head(12).sort_values(value_col)
@@ -120,14 +154,14 @@ def main():
     geographic_test = test & (data.longitude >= east_cut)
     geographic_train = train & (data.longitude < east_cut)
     geo_rows = []
-    for name, (pipe, _) in candidates.items():
-        geo_model = pipe.set_params(**best_params_all[name])
-        geo_model.fit(data.loc[geographic_train, FEATURES], data.loc[geographic_train, TARGET])
+    for name, (pipe, params) in candidates.items():
+        geo_search = fit_search(pipe, params, data.loc[geographic_train], features)
+        geo_model = geo_search.best_estimator_
         gy = data.loc[geographic_test, TARGET].to_numpy()
-        gp = geo_model.predict_proba(data.loc[geographic_test, FEATURES])[:, 1]
+        gp = geo_model.predict_proba(data.loc[geographic_test, features])[:, 1]
         pred = (gp >= .5).astype(int)
         geo_rows.append({"model":name,"train_spatial_region":"longitude < median cell longitude",
-          "test_spatial_region":"longitude >= median cell longitude","longitude_cut":east_cut,
+          "test_spatial_region":"longitude >= median cell longitude","longitude_cut":east_cut, "best_params":json.dumps(geo_search.best_params_),
           "n":int(len(gy)),"prevalence":float(gy.mean()),"accuracy":float(accuracy_score(gy,pred)),
           "precision":float(precision_score(gy,pred,zero_division=0)),"recall":float(recall_score(gy,pred,zero_division=0)),
           "f1":float(f1_score(gy,pred,zero_division=0)),"roc_auc":float(roc_auc_score(gy,gp)),
@@ -136,13 +170,22 @@ def main():
     pd.DataFrame(geo_rows).to_csv(REPORTS/"geographic_holdout_metrics.csv",index=False)
     summary={"target":"detección MODIS registrada en la siguiente semana y celda; no incendio confirmado",
       "grid":"0.5 grados latitud x 0.625 grados longitud","horizon_days":7,
-      "train_through_exclusive":str(train_end),"validation_through_exclusive":str(valid_end),"test_from":str(valid_end),
-      "cv":"2 expanding temporal folds; all cells from each week remain in one fold",
+      "train_through_exclusive":str(train_end-gap),"validation_from":str(train_end),
+      "validation_through_exclusive":str(valid_end-gap),"test_from":str(valid_end),
+      "evaluation_protocol":2,"features":features,"last_labeled_predictor_week":str(data.week.max().date()),
+      "cv":"2 expanding temporal folds; whole weeks with a one-week gap between fit and evaluation",
       "selection_metric":"average precision on the temporal validation period; recent test not used for selection",
       "cv_average_precision":cv_scores,"validation_average_precision":validation_ap,"selected_model":winner,
-      "geographic_holdout":"eastern half of cells held out from training, tested in the same recent test period; see geographic_holdout_metrics.csv",
+      "geographic_holdout":"eastern cells excluded from tuning and fitting, tested in the same recent test period; see geographic_holdout_metrics.csv",
       "caveat":"No hay datos de oportunidad de observación ni cielo despejado por celda. Las métricas son para registros detectados y pueden reflejar vacíos de observación."}
     (REPORTS/"modeling_summary.json").write_text(json.dumps(summary,indent=2,ensure_ascii=False),encoding="utf-8")
+    packages = ("pandas", "numpy", "scikit-learn", "xgboost", "matplotlib",
+                "pyarrow", "requests", "shapely", "rasterio", "python-docx",
+                "reportlab", "Pillow", "streamlit", "scipy", "joblib", "lxml")
+    environment = {"python": platform.python_version(),
+                   **{name: version(name) for name in packages}}
+    (REPORTS / "environment_versions.json").write_text(
+        json.dumps(environment, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary,ensure_ascii=False))
 
 if __name__=="__main__": main()

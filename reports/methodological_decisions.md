@@ -19,6 +19,10 @@ La unidad inicial es una celda geográfica de 0,5° de latitud por 0,625° de lo
 
 ## Evaluación
 
+La última fecha del archivo histórico delimita las semanas objetivo elegibles. Las filas con predictores disponibles y objetivo incompleto se mantienen para consulta en la interfaz, con la etiqueta y el conteo objetivo nulos. Las semanas objetivo deben estar íntegramente dentro del periodo documentado del archivo histórico. Esto no permite inferir cobertura despejada dentro de ese periodo.
+
+Se deja una semana de separación entre los bloques temporales y en cada pliegue. Se incluyen dos referencias: persistencia binaria del registro en la semana predictora y frecuencia nacional por semana del año estimada en entrenamiento. La prueba geográfica vuelve a buscar los hiperparámetros y ajusta los modelos con celdas occidentales. El escenario 2027 tiene un modelo distinto, con una evaluación retrospectiva en que las normales climáticas se estiman exclusivamente con el periodo previo al bloque de prueba.
+
 Las particiones se ordenan temporalmente: entrenamiento inicial, validación intermedia y prueba reciente. La búsqueda de hiperparámetros utiliza pliegues de semanas completas y expansión temporal. Los modelos comparten las mismas particiones. El promedio de precisión (área bajo curva precisión-recall) en validación temporal selecciona el modelo; el conjunto de prueba no elige ganador. Se añade una prueba geográfica con celdas al este de la longitud mediana reservadas y excluidas del ajuste. Umbral descriptivo de matriz de confusión: 0,5.
 
 ## Limitaciones que condicionan la interpretación

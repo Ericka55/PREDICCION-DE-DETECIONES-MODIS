@@ -26,7 +26,11 @@ Instalar dependencias desde la raíz y luego ejecutar:
     python src/analysis/geographic_maps.py
     python src/analysis/department_statistics.py
     python src/models/train_evaluate.py
+    python src/analysis/prediction_map.py
+    python src/models/project_2027.py
     python src/reporting/build_article.py
+
+Para repetir el análisis con la versión de las fuentes incluida en el repositorio, usa los límites, la caché de NASA POWER y el CSV de WorldCover guardados. En esa ejecución se omiten `download_sources.py` y `extract_worldcover.py`, que consultan servicios externos.
 
 ## Interfaz de predicciones
 
@@ -34,11 +38,13 @@ Instala las dependencias y desde la carpeta del proyecto ejecuta:
 
     streamlit run app.py
 
-La app abre primero la vista de presentación, con un guion, variables, figuras explicadas y referencias al código. En el selector lateral cambia a "Consultar predicciones" para elegir una semana disponible; la app calcula la probabilidad de registrar una detección MODIS en cada celda durante los siete días siguientes y ofrece mapa, tabla y CSV. La selección inicial usa la última semana del panel (24 de agosto de 2026), para estimar la semana del 31 de agosto de 2026. Para consultar semanas posteriores actualiza los datos y reconstruye el panel.
+La vista **Explorar** abre el atlas histórico con mapa y serie semanal. **Predicción semanal** permite elegir la semana objetivo, comparar con el registro histórico y descargar el CSV. La selección inicial usa los datos de la semana del 24 de agosto de 2026 para estimar la del 31 de agosto de 2026. **Escenario 2027** muestra los puntajes por semana y la curva estacional basada en promedios meteorológicos del histórico.
 
-La casilla de comparación observada es solo para análisis retrospectivo. La interfaz y sus probabilidades describen registros MODIS, no incendios confirmados ni riesgo de incendio.
+El selector de departamento se mantiene al cambiar de vista. El mapa recorta las celdas en los límites administrativos ADM1. Los puntajes y conteos de cada celda representan toda su superficie, incluidas las partes que cruzan a otro departamento.
 
-La interfaz tambien contiene una seccion metodologica con variables, rutas del codigo y figuras comentadas. El panel YOLO esta preparado para cotejar una inferencia de imagen con la probabilidad semanal de una celda cercana, pero queda inactivo hasta disponer de imagenes etiquetadas, un peso entrenado `models/yolo_fire.pt` e instalar la dependencia opcional con `python -m pip install -r requirements-yolo.txt`. La confianza visual de YOLO y la probabilidad semanal se muestran por separado; no existe aun un modelo fusionado/calibrado.
+La casilla de comparación observada se usa para análisis retrospectivo. La semana predictora del 24 de agosto sigue disponible, con la etiqueta del 31 de agosto al 6 de septiembre sin asignar porque el histórico termina el 31 de agosto. La interfaz y sus probabilidades describen registros MODIS.
+
+La vista histórica incluye el informe del estudio. El panel YOLO de la vista semanal puede cotejar una inferencia de imagen con el puntaje de la celda más cercana cuando se dispone de un peso entrenado `models/yolo_fire.pt` y de la dependencia opcional instalada con `python -m pip install -r requirements-yolo.txt`. La confianza visual de YOLO y el puntaje semanal se muestran por separado.
 
 La descarga de NASA POWER usa un caché por celda. Si una solicitud falla, el script registra el error y se puede volver a ejecutar para reintentar las celdas que faltan. WorldCover se lee por ventanas COG remotas y se resume a porcentajes por celda; no se descargan los mosaicos nacionales. Para la reproducibilidad, conservar source_register.json, model_table_metadata.json, métricas, hiperparámetros y las versiones de paquetes.
 
@@ -52,4 +58,8 @@ NASA POWER entrega estimaciones ambientales en una malla espacial más gruesa qu
 
 ## Resultados de esta ejecución
 
-Con la etiqueta observacional y el corte temporal documentado, Random Forest obtuvo AP 0,601 y Recall 0,695 en la prueba reciente; la prueba geografica oriental tuvo AP 0,591 para Random Forest y 0,603 para XGBoost. Los detalles completos, curvas, matrices de confusion y limitaciones estan en reports/model_metrics.csv, reports/geographic_holdout_metrics.csv, reports/articulo_investigacion.md y el PDF/DOCX correspondientes. Estos numeros no miden el riesgo de incendios confirmados.
+El protocolo conserva únicamente etiquetas de semanas completas y deja una semana de separación entre los bloques de ajuste y evaluación. El modelo se elige por precisión promedio (AP) en validación. El ajuste y la búsqueda de hiperparámetros de la evaluación espacial usan exclusivamente celdas occidentales.
+
+Los resultados están en `reports/model_metrics.csv`, `reports/baseline_metrics.csv` y `reports/geographic_holdout_metrics.csv`. Las referencias son persistencia de la detección y frecuencia histórica nacional por semana del año, calculada con el entrenamiento. El escenario 2027 registra una prueba retrospectiva independiente de su ajuste final en `reports/projection_2027.json`. Las versiones del entorno usado se registran en `reports/environment_versions.json`.
+
+El piloto mensual de MapBiomas y CHIRPS se documenta en `reports/mapbiomas_chirps_test_validation.md`. Los dos CSV piloto corresponden a una celda y un mes. Para construir la serie mensual, `src/features/build_burned_area_panel.py` requiere las exportaciones anuales descritas en `reports/fuentes_y_plan_de_datos.md`.

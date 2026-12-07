@@ -2,7 +2,7 @@
   "projection_year": 2027,
   "target": "estimated probability of at least one recorded MODIS detection in a cell-week",
   "weather_assumption": "historical seasonal mean by cell and week-of-year from available panel; missing cells filled with historical averages",
-  "historical_data_through": "2026-08-24",
+  "historical_data_through": "2026-08-17",
   "features": [
     "latitude",
     "longitude",
@@ -23,8 +23,19 @@
     "landcover_95_fraction",
     "landcover_100_fraction"
   ],
+  "retrospective_test": {
+    "first_predictor_week": "2025-10-06",
+    "last_predictor_week": "2026-08-17",
+    "rows": 16238,
+    "prevalence": 0.17502155437861805,
+    "average_precision": 0.6582677517263754,
+    "roc_auc": 0.8864034061025075,
+    "brier_score": 0.13866194599356943,
+    "seasonal_baseline_average_precision": 0.32394715513324585,
+    "seasonal_baseline_brier_score": 0.1377716859205159
+  },
   "limitations": [
-    "scenario-style estimate, not a validated operational forecast",
+    "retrospective performance does not establish operational accuracy for 2027",
     "no observed 2027 weather or fire detections are available",
     "recent detection history and FRP are excluded because they are unknown for 2027",
     "target is MODIS recorded detection, not confirmed wildfire or fire risk",

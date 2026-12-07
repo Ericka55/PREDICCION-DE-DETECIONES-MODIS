@@ -1,7 +1,7 @@
 department,department_code,all_modis_records,presumed_vegetation_records_type0,type1_volcano_records,type2_static_source_records,frp_sum_type0_mw_records,terra_type0,aqua_type0,share_of_type0_records_pct
-Santa Cruz,BO-S,340007,337834,0,2173,17303822.499999996,160076,177758,62.106
+Santa Cruz,BO-S,340007,337834,0,2173,17303822.5,160076,177758,62.106
 Beni,BO-B,162429,162265,0,164,7207207.0,65243,97022,29.83
-La Paz,BO-L,19599,19506,0,93,842563.0,6946,12560,3.586
+La Paz,BO-L,19599,19506,0,93,842562.9999999999,6946,12560,3.586
 Cochabamba,BO-C,8232,8157,0,75,275941.9,1828,6329,1.5
 Pando,BO-N,6470,6440,0,30,220134.2,1817,4623,1.184
 Tarija,BO-T,5011,4923,0,88,197059.6,2318,2605,0.905

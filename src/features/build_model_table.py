@@ -53,6 +53,7 @@ def main():
     cells, weather = power_daily()
     detections = pd.read_parquet(CLEAN)
     detections = detections[detections.source_file.eq("fire_archive_M-C61_853824.csv")].copy()
+    archive_end = detections.acq_date.max().normalize()
     all_standard_rows = len(detections)
     boundary_path = RAW / "boundaries" / "geoBoundaries-BOL-ADM0.geojson"
     country_gj = json.loads(boundary_path.read_text(encoding="utf-8"))
@@ -97,7 +98,11 @@ def main():
     panel["terra_4w"] = grouped.terra_count.transform(lambda x: x.rolling(4, min_periods=1).sum())
     panel["aqua_4w"] = grouped.aqua_count.transform(lambda x: x.rolling(4, min_periods=1).sum())
     panel["target_count_next_week"] = grouped.detection_count.shift(-1)
-    panel["target_detected_next_week"] = (panel.target_count_next_week.fillna(0) > 0).astype("int8")
+    # A target week runs from the following Monday through Sunday.
+    panel["target_week_complete"] = panel.week + pd.Timedelta(days=13) <= archive_end
+    panel["target_count_next_week"] = panel.target_count_next_week.where(panel.target_week_complete)
+    panel["target_detected_next_week"] = (panel.target_count_next_week > 0).astype("Int8")
+    panel.loc[~panel.target_week_complete, "target_detected_next_week"] = pd.NA
     panel = panel.merge(weather, how="left", on=["cell_id", "week"])
     landcover_path = ROOT / "data_processed" / "integrated" / "worldcover_2021_cell_features.csv"
     landcover_available = landcover_path.exists()
@@ -108,13 +113,18 @@ def main():
     panel["year"] = panel.week.dt.year
     panel = panel[panel.week <= end].copy()
     panel.to_parquet(OUT / "weekly_detection_panel.parquet", index=False)
+    labeled = panel[panel.target_week_complete]
     summary = {
+        "archive_last_record_date": str(archive_end.date()),
+        "labeled_rows": int(len(labeled)),
+        "labeled_weeks": int(labeled.week.nunique()),
+        "unlabeled_rows": int(len(panel) - len(labeled)),
         "target": "at least one MODIS record in the next cell-week",
         "negative_semantics": "no MODIS detection record; not confirmed absence of fire",
         "prediction_horizon_days": 7, "spatial_grid_degrees": {"latitude": 0.5, "longitude": 0.625},
         "cells": int(len(cells)), "weeks": int(len(weeks)-1), "rows": int(len(panel)),
         "positive_rows": int(panel.target_detected_next_week.sum()),
-        "positive_prevalence": float(panel.target_detected_next_week.mean()),
+        "positive_prevalence": float(labeled.target_detected_next_week.mean()),
         "detections_outside_downloaded_grid": outside_grid,
         "standard_detections_excluded_by_type": excluded_nonvegetation,
         "standard_detections_outside_official_adm0": outside_official_boundary,

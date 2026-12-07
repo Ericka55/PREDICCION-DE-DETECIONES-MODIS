@@ -48,6 +48,7 @@ def docx_render(lines):
     sec.top_margin=Inches(.55); sec.bottom_margin=Inches(.55)
     sec.left_margin=Inches(.55); sec.right_margin=Inches(.55)
     set_columns(sec)
+    column_width = (sec.page_width - sec.left_margin - sec.right_margin - Inches(.25)) / 2
     normal=doc.styles["Normal"]
     normal.font.name="Arial"; normal.font.size=Pt(8.5); normal.font.color.rgb=RGBColor(35,35,35)
     normal.paragraph_format.space_after=Pt(3)
@@ -64,6 +65,7 @@ def docx_render(lines):
                 path=(SOURCE.parent/match.group(2)).resolve()
                 if path.exists():
                     doc.add_picture(str(path),width=Inches(3.05))
+                    doc.paragraphs[-1].paragraph_format.keep_with_next = True
                     cap=doc.add_paragraph(match.group(1)); cap.alignment=1
                     for run in cap.runs: run.italic=True; run.font.size=Pt(7)
             i+=1; continue
@@ -75,8 +77,15 @@ def docx_render(lines):
                 i+=1
             if rows:
                 table=doc.add_table(rows=0,cols=len(rows[0])); table.style="Light Shading Accent 1"
+                table.autofit = False
+                fractions = [.32] + [.68 / (len(rows[0]) - 1)] * (len(rows[0]) - 1) if len(rows[0]) > 1 else [1]
+                for column, fraction in zip(table.columns, fractions):
+                    column.width = int(column_width * fraction)
                 for ri,row in enumerate(rows):
-                    cells=table.add_row().cells
+                    docx_row = table.add_row()
+                    if ri == 0:
+                        docx_row._tr.get_or_add_trPr().append(OxmlElement("w:tblHeader"))
+                    cells=docx_row.cells
                     for ci,val in enumerate(row):
                         cells[ci].text=re.sub(r"\*\*(.*?)\*\*",r"\1",val)
                         for run in cells[ci].paragraphs[0].runs:
@@ -122,6 +131,7 @@ def pdf_render(lines):
     caption=ParagraphStyle("Caption",parent=body,fontName=italicfont,fontSize=6.8,leading=8,
         alignment=TA_CENTER,spaceAfter=4)
     small=ParagraphStyle("Small",parent=body,fontSize=6.5,leading=7.5,alignment=TA_LEFT)
+    reference = ParagraphStyle("Reference", parent=body, alignment=TA_LEFT)
     page_w,page_h=letter; margin=0.55*inch; gap=.22*inch
     col_w=(page_w-2*margin-gap)/2
     frame1=Frame(margin,margin,col_w,page_h-2*margin,leftPadding=2,rightPadding=2,topPadding=2,bottomPadding=2,id="left")
@@ -139,7 +149,11 @@ def pdf_render(lines):
                 if path.exists():
                     reader=ImageReader(str(path)); iw,ih=reader.getSize()
                     width=min(col_w-8,3.25*inch); height=width*ih/iw
-                    story.append(KeepTogether([Image(str(path),width=width,height=height),Paragraph(inline_markup(match.group(1)),caption)]))
+                    group = [Image(str(path), width=width, height=height),
+                             Paragraph(inline_markup(match.group(1)), caption)]
+                    if story and isinstance(story[-1], Paragraph) and story[-1].text == "Figuras generadas":
+                        group.insert(0, story.pop())
+                    story.append(KeepTogether(group))
             i+=1; continue
         if line.startswith("|"):
             rows=[]
@@ -149,7 +163,8 @@ def pdf_render(lines):
                 i+=1
             if rows:
                 data=[[Paragraph(inline_markup(cell),small) for cell in row] for row in rows]
-                t=Table(data,colWidths=[(col_w-8)/len(rows[0])]*len(rows[0]),repeatRows=1,hAlign="LEFT")
+                fractions = [.32] + [.68 / (len(rows[0]) - 1)] * (len(rows[0]) - 1) if len(rows[0]) > 1 else [1]
+                t=Table(data,colWidths=[(col_w-8)*fraction for fraction in fractions],repeatRows=1,hAlign="LEFT")
                 t.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#f4e6ea")),
                     ("TEXTCOLOR",(0,0),(-1,0),BURGUNDY_PDF),("GRID",(0,0),(-1,-1),.25,colors.grey),
                     ("VALIGN",(0,0),(-1,-1),"TOP"),("LEFTPADDING",(0,0),(-1,-1),2),
@@ -165,7 +180,8 @@ def pdf_render(lines):
             story.append(Paragraph(inline_markup(line[4:]),h2)); i+=1; continue
         if line.startswith("- ") or re.match(r"\d+\.\s",line):
             line="• "+re.sub(r"^(?:-\s+|\d+\.\s+)","",line)
-        story.append(Paragraph(inline_markup(line),body)); i+=1
+        style = reference if re.match(r"^\[\d+\]", line) else body
+        story.append(Paragraph(inline_markup(line), style)); i+=1
     pdf.build(story)
 
 def main():
